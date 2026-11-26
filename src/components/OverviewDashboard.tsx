@@ -24,12 +24,11 @@ interface OverviewDashboardProps {
   onChangeHorizon: (h: 3 | 6 | 12) => void;
   onChangeScenario: (s: ForecastScenario) => void;
   onResetFilters: () => void;
-  onOpenModule: (module: 'powerbi' | 'python' | 'sql' | 'cloud') => void;
 }
 
 type SortKey = 'date' | 'account' | 'amount' | 'marginPct';
 
-const INDIAN_STATES: Array<Exclude<StateFilter, 'All'>> = [
+const INDIAN_STATES: Array<Exclude<StateFilter, 'All' | 'Mumbai'>> = [
   'Maharashtra',
   'Karnataka',
   'Tamil Nadu',
@@ -56,7 +55,6 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   onChangeHorizon,
   onChangeScenario,
   onResetFilters,
-  onOpenModule,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('date');
@@ -103,9 +101,9 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   if (loading && !data) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-14 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
-        <div className="h-28 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
-        <div className="h-80 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+        <div className="h-10 rounded-lg bg-neutral-200/70 dark:bg-neutral-800" />
+        <div className="h-24 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800" />
+        <div className="h-80 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800" />
       </div>
     );
   }
@@ -117,68 +115,64 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Global Filter Bar */}
-      <section
-        aria-label="Dashboard filters"
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4"
-      >
-        <div className="flex flex-wrap items-center gap-3">
-          <div>
-            <label htmlFor="state-select" className="sr-only">
-              Filter by Indian state
-            </label>
-            <select
-              id="state-select"
-              value={selectedState}
-              onChange={(e) => onChangeState(e.target.value as StateFilter)}
-              className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-            >
-              <option value="All">All Indian States</option>
-              {INDIAN_STATES.map((st) => (
-                <option key={st} value={st}>
-                  {st}
-                </option>
-              ))}
-            </select>
-          </div>
+      {/* Page Title & Filter Row */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold text-neutral-900 dark:text-white">
+            Sales Overview
+          </h1>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+            State-wise sales revenue, margin performance, and forecast across India
+          </p>
+        </div>
 
-          <div>
-            <label htmlFor="product-select" className="sr-only">
-              Filter by product line
-            </label>
-            <select
-              id="product-select"
-              value={productLine}
-              onChange={(e) => onChangeProductLine(e.target.value as ProductLineFilter)}
-              className="h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-            >
-              <option value="All">All Product Lines</option>
-              <option value="Cloud Suite">Cloud Suite</option>
-              <option value="Enterprise Core">Enterprise Core</option>
-              <option value="Analytics Add-on">Analytics Add-on</option>
-              <option value="Hardware Edge">Hardware Edge</option>
-            </select>
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            aria-label="Filter by state"
+            value={selectedState}
+            onChange={(e) => onChangeState(e.target.value as StateFilter)}
+            className="h-8 px-2.5 text-xs rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100"
+          >
+            <option value="All">All States</option>
+            {INDIAN_STATES.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <select
+            aria-label="Filter by product"
+            value={productLine}
+            onChange={(e) => onChangeProductLine(e.target.value as ProductLineFilter)}
+            className="h-8 px-2.5 text-xs rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100"
+          >
+            <option value="All">All Products</option>
+            <option value="Cloud Suite">Cloud Suite</option>
+            <option value="Enterprise Core">Enterprise Core</option>
+            <option value="Analytics Add-on">Analytics Add-on</option>
+            <option value="Hardware Edge">Hardware Edge</option>
+          </select>
+
+          <div className="inline-flex rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-0.5">
             <button
               type="button"
               onClick={() => onChangeTimeframe('6M')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1 text-xs rounded-xs transition-colors ${
                 timeframe === '6M'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-medium'
+                  : 'text-neutral-600 dark:text-neutral-400'
               }`}
             >
-              Last 6 Months
+              6M
             </button>
             <button
               type="button"
               onClick={() => onChangeTimeframe('FULL_2026')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1 text-xs rounded-xs transition-colors ${
                 timeframe === 'FULL_2026'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-medium'
+                  : 'text-neutral-600 dark:text-neutral-400'
               }`}
             >
               2026 YTD
@@ -189,262 +183,172 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset filters</span>
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset</span>
             </button>
           )}
         </div>
+      </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span>India Cloud SQL & Power BI</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums font-mono">
-            {new Date(data.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-          </span>
-        </div>
-      </section>
-
-      {/* Unified 4-Column KPI Strip */}
-      <section
-        aria-label="Key sales performance indicators"
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800"
-      >
-        <div className="p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Recognized Revenue YTD
-          </p>
-          <p className="mt-2 font-display text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+      {/* 4-Metric Summary Strip */}
+      <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">Total Revenue (YTD)</p>
+          <p className="mt-1.5 text-2xl font-semibold text-neutral-900 dark:text-white tabular-nums">
             {formatCurrency(data.kpis.totalRevenue, true)}
           </p>
-          <p className="mt-1.5 text-xs text-emerald-700 dark:text-emerald-400 tabular-nums">
-            +{data.kpis.revenueGrowthPct}% YoY · {data.kpis.totalDeals} deals ({formatCurrency(data.kpis.totalRevenue)})
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
+            +{data.kpis.revenueGrowthPct}% YoY · {data.kpis.totalDeals} deals
           </p>
         </div>
 
-        <div className="p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Projected Q4 Close (Python)
-          </p>
-          <p className="mt-2 font-display text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">Q4 Forecast</p>
+          <p className="mt-1.5 text-2xl font-semibold text-neutral-900 dark:text-white tabular-nums">
             {formatCurrency(data.kpis.forecastedQ4Close, true)}
           </p>
-          <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-400 tabular-nums">
-            {scenario.charAt(0).toUpperCase() + scenario.slice(1)} case · {data.kpis.forecastAccuracyPct}% accuracy
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
+            {scenario.charAt(0).toUpperCase() + scenario.slice(1)} · {data.kpis.forecastAccuracyPct}% accuracy
           </p>
         </div>
 
-        <div className="p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Blended Gross Margin
-          </p>
-          <p className="mt-2 font-display text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">Gross Margin</p>
+          <p className="mt-1.5 text-2xl font-semibold text-neutral-900 dark:text-white tabular-nums">
             {data.kpis.avgMarginPct}%
           </p>
-          <p className="mt-1.5 text-xs text-emerald-700 dark:text-emerald-400 tabular-nums">
-            +{data.kpis.marginDeltaPts} pts expansion across India zones
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
+            +{data.kpis.marginDeltaPts} pts vs prior period
           </p>
         </div>
 
-        <div className="p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Average Contract Value
-          </p>
-          <p className="mt-2 font-display text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">Average Deal Size</p>
+          <p className="mt-1.5 text-2xl font-semibold text-neutral-900 dark:text-white tabular-nums">
             {formatCurrency(data.kpis.avgDealSize, true)}
           </p>
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {formatNumber(data.transactions.reduce((s, t) => s + t.units, 0))} enterprise units
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">
+            {formatNumber(data.transactions.reduce((s, t) => s + t.units, 0))} total units
           </p>
         </div>
       </section>
 
-      {/* Primary Focal Anchor: Sales Actuals & Python Forecast Chart + Insights */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
-        <div className="xl:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 flex flex-col justify-between">
-          <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
-            <div>
-              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-                India Revenue Trajectory & Python Prediction
-              </h2>
-              <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-0.5 bg-blue-700 dark:bg-blue-400 inline-block" />
-                  Actual Closed (INR)
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-0.5 border-t-2 border-dashed border-amber-600 dark:border-amber-400 inline-block" />
-                  Python Forecast
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-2 bg-amber-500/20 inline-block rounded-xs" />
-                  95% Confidence Band
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
-                {(['conservative', 'baseline', 'optimistic'] as ForecastScenario[]).map((sc) => (
-                  <button
-                    key={sc}
-                    type="button"
-                    onClick={() => onChangeScenario(sc)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap shrink-0 ${
-                      scenario === sc
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {sc}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
-                {([3, 6, 12] as const).map((h) => (
-                  <button
-                    key={h}
-                    type="button"
-                    onClick={() => onChangeHorizon(h)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
-                      horizon === h
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {h}M
-                  </button>
-                ))}
-              </div>
+      {/* Main Chart */}
+      <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">
+              Monthly Revenue & Forecast
+            </h2>
+            <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3 h-0.5 bg-blue-600 dark:bg-blue-400 inline-block" />
+                Actual
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3 h-0.5 border-t-2 border-dashed border-amber-600 dark:border-amber-400 inline-block" />
+                Forecast
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3 h-2 bg-amber-500/20 inline-block" />
+                95% Range
+              </span>
             </div>
           </div>
 
-          <ForecastChart series={data.series} />
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Forecast scenario"
+              value={scenario}
+              onChange={(e) => onChangeScenario(e.target.value as ForecastScenario)}
+              className="h-8 px-2.5 text-xs rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100"
+            >
+              <option value="conservative">Conservative</option>
+              <option value="baseline">Baseline</option>
+              <option value="optimistic">Optimistic</option>
+            </select>
+
+            <div className="inline-flex rounded-md border border-neutral-200 dark:border-neutral-700 p-0.5">
+              {([3, 6, 12] as const).map((h) => (
+                <button
+                  key={h}
+                  type="button"
+                  onClick={() => onChangeHorizon(h)}
+                  className={`px-2.5 py-1 text-xs rounded-xs tabular-nums ${
+                    horizon === h
+                      ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-medium'
+                      : 'text-neutral-600 dark:text-neutral-400'
+                  }`}
+                >
+                  {h}M
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* Executive Interpretation & Quick Module Links */}
-        <div className="xl:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 flex flex-col justify-between">
-          <div>
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-              Executive Interpretation
-            </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Automated findings from Indian states SQL & forecast slice
+        <ForecastChart series={data.series} />
+
+        <div className="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-800 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-neutral-600 dark:text-neutral-400">
+          {data.insights.map((line, i) => (
+            <p key={i} className="leading-relaxed">
+              {line}
             </p>
-
-            <ol className="mt-5 space-y-4">
-              {data.insights.map((text, idx) => (
-                <li
-                  key={idx}
-                  className="pb-4 border-b border-slate-100 dark:border-slate-800 last:border-b-0 last:pb-0"
-                >
-                  <p className="text-xs font-medium text-slate-400 dark:text-slate-500 tabular-nums">
-                    0{idx + 1}. Key Takeaway
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                    {text}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => onOpenModule('python')}
-              className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-center whitespace-nowrap"
-            >
-              Tune Python Model
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenModule('powerbi')}
-              className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-center whitespace-nowrap"
-            >
-              Open Power BI View
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenModule('sql')}
-              className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-center whitespace-nowrap"
-            >
-              Run SQL Query
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenModule('cloud')}
-              className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-center whitespace-nowrap"
-            >
-              Cloud Stream Setup
-            </button>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* Cross-Filtering Breakdown: Indian States & Product Line */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-                Revenue by Indian State
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Click any state row to cross-filter KPIs, forecast curve, and ledger
-              </p>
-            </div>
+      {/* State & Product Breakdown */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">
+              Sales by State
+            </h2>
             {selectedState !== 'All' && (
               <button
                 type="button"
                 onClick={() => onChangeState('All')}
-                className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap"
+                className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
               >
-                Clear ({selectedState})
+                Show all
               </button>
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
             {data.byState.map((item) => {
-              const isSelected = selectedState === item.name;
-              const barPct = Math.round((item.revenue / maxStateRev) * 100);
+              const active = selectedState === item.name;
+              const pct = Math.round((item.revenue / maxStateRev) * 100);
               return (
                 <button
                   key={item.name}
                   type="button"
                   onClick={() =>
-                    onChangeState(isSelected ? 'All' : (item.name as StateFilter))
+                    onChangeState(active ? 'All' : (item.name as StateFilter))
                   }
-                  className={`w-full text-left p-3 rounded-lg border transition-colors ${
-                    isSelected
-                      ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-950/40 dark:border-blue-500'
-                      : 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                  className={`w-full py-2.5 px-2 -mx-2 rounded-md text-left transition-colors ${
+                    active
+                      ? 'bg-neutral-100 dark:bg-neutral-800'
+                      : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/50'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs sm:text-sm mb-1.5">
-                    <span className="font-medium text-slate-900 dark:text-slate-100 truncate">
-                      {item.name}
+                  <div className="flex items-center justify-between text-xs mb-1">
+                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                      {item.name} <span className="text-neutral-400 font-normal">· {item.sublabel}</span>
                     </span>
-                    <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-white ml-2 shrink-0">
-                      {formatCurrency(item.revenue, true)}
+                    <span className="font-mono tabular-nums text-neutral-900 dark:text-white">
+                      {formatCurrency(item.revenue, true)}{' '}
+                      <span className="text-neutral-400">({item.sharePct}%)</span>
                     </span>
                   </div>
-                  <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-1.5">
+                  <div className="h-1.5 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-blue-700 dark:bg-blue-500 rounded-full transition-all duration-300"
-                      style={{ width: `${barPct}%` }}
+                      className="h-full bg-neutral-800 dark:bg-neutral-300 rounded-full"
+                      style={{ width: `${pct}%` }}
                     />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                    <span>
-                      {item.sublabel} · {item.sharePct}%
-                    </span>
-                    <span>
-                      {item.marginPct}% margin · +{item.growthPct}%
-                    </span>
                   </div>
                 </button>
               );
@@ -452,66 +356,54 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-                  Performance by Product Line
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Click any line to isolate margin & demand
-                </p>
-              </div>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">
+                Sales by Product
+              </h2>
               {productLine !== 'All' && (
                 <button
                   type="button"
                   onClick={() => onChangeProductLine('All')}
-                  className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap"
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
                 >
-                  Clear ({productLine})
+                  Show all
                 </button>
               )}
             </div>
 
-            <div className="space-y-3">
+            <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
               {data.byProductLine.map((item) => {
-                const isSelected = productLine === item.name;
-                const barPct = Math.round((item.revenue / maxProductRev) * 100);
+                const active = productLine === item.name;
+                const pct = Math.round((item.revenue / maxProductRev) * 100);
                 return (
                   <button
                     key={item.name}
                     type="button"
                     onClick={() =>
-                      onChangeProductLine(isSelected ? 'All' : (item.name as ProductLineFilter))
+                      onChangeProductLine(active ? 'All' : (item.name as ProductLineFilter))
                     }
-                    className={`w-full text-left p-3 rounded-lg border transition-colors ${
-                      isSelected
-                        ? 'border-teal-600 bg-teal-50/50 dark:bg-teal-950/40 dark:border-teal-500'
-                        : 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                    className={`w-full py-3 px-2 -mx-2 rounded-md text-left transition-colors ${
+                      active
+                        ? 'bg-neutral-100 dark:bg-neutral-800'
+                        : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/50'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-sm mb-1.5">
-                      <span className="font-medium text-slate-900 dark:text-slate-100">
+                    <div className="flex items-center justify-between text-xs mb-1.5">
+                      <span className="font-medium text-neutral-900 dark:text-neutral-100">
                         {item.name}
                       </span>
-                      <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-white">
-                        {formatCurrency(item.revenue, true)}
+                      <span className="font-mono tabular-nums text-neutral-900 dark:text-white">
+                        {formatCurrency(item.revenue, true)}{' '}
+                        <span className="text-neutral-400">· {item.marginPct}% margin</span>
                       </span>
                     </div>
-                    <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-1.5">
+                    <div className="h-1.5 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-teal-700 dark:bg-teal-500 rounded-full transition-all duration-300"
-                        style={{ width: `${barPct}%` }}
+                        className="h-full bg-blue-600 dark:bg-blue-400 rounded-full"
+                        style={{ width: `${pct}%` }}
                       />
-                    </div>
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                      <span>
-                        {item.deals} contracts · {item.sharePct}% share
-                      </span>
-                      <span>
-                        Margin {item.marginPct}% · +{item.growthPct}% YoY
-                      </span>
                     </div>
                   </button>
                 );
@@ -519,15 +411,13 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
             </div>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-            <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
-              Zonal Split (West / South / North / East)
-            </p>
+          <div className="mt-5 pt-4 border-t border-neutral-100 dark:border-neutral-800">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-2">Zone Share</p>
             <div className="grid grid-cols-4 gap-2 text-xs tabular-nums">
               {data.byZone.map((z) => (
-                <div key={z.name} className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
-                  <span className="block text-slate-500 dark:text-slate-400">{z.name}</span>
-                  <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                <div key={z.name} className="p-2 rounded-md border border-neutral-100 dark:border-neutral-800">
+                  <span className="block text-neutral-500 dark:text-neutral-400">{z.name}</span>
+                  <span className="font-mono font-medium text-neutral-900 dark:text-white">
                     {z.sharePct}%
                   </span>
                 </div>
@@ -537,138 +427,123 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
         </div>
       </section>
 
-      {/* Live SQL Transaction Ledger */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="p-5 sm:px-6 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-              Indian States Sales Ledger
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              Showing {filteredTransactions.length} verified state records from SQL cloud warehouse
-            </p>
-          </div>
+      {/* Transactions Table */}
+      <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden">
+        <div className="p-4 sm:px-5 border-b border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">
+            Transactions ({filteredTransactions.length})
+          </h2>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative w-full sm:w-64">
+            <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search account, state, city..."
-              aria-label="Search Indian sales transactions"
-              className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              placeholder="Filter account, state, city..."
+              aria-label="Filter transactions"
+              className="w-full h-8 pl-8 pr-3 text-xs rounded-md border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400"
             />
           </div>
         </div>
 
         {filteredTransactions.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-              No state sales records match your current search or filter selection.
-            </p>
+          <div className="p-8 text-center text-xs text-neutral-500 dark:text-neutral-400">
+            No matching transactions.{' '}
             <button
               type="button"
               onClick={() => {
                 setSearchQuery('');
                 onResetFilters();
               }}
-              className="mt-3 px-4 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white hover:bg-blue-800 transition-colors"
+              className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
             >
-              Reset All Filters
+              Reset filters
             </button>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-medium text-slate-500 dark:text-slate-400">
-                  <th className="py-3 px-4 sm:px-6 whitespace-nowrap">
+                <tr className="border-b border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                  <th className="py-2.5 px-4 sm:px-5 whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => handleSort('date')}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white"
+                      className="inline-flex items-center gap-1 hover:text-neutral-900 dark:hover:text-white"
                     >
                       <span>Date</span>
                       {sortKey === 'date' &&
                         (sortAsc ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
                     </button>
                   </th>
-                  <th className="py-3 px-4 whitespace-nowrap">
+                  <th className="py-2.5 px-4 whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => handleSort('account')}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white"
+                      className="inline-flex items-center gap-1 hover:text-neutral-900 dark:hover:text-white"
                     >
                       <span>Account</span>
                       {sortKey === 'account' &&
                         (sortAsc ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
                     </button>
                   </th>
-                  <th className="py-3 px-4 whitespace-nowrap">State</th>
-                  <th className="py-3 px-4 whitespace-nowrap">City / Zone</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Product Line</th>
-                  <th className="py-3 px-4 text-right whitespace-nowrap">
+                  <th className="py-2.5 px-4 whitespace-nowrap">State</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">City</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">Product</th>
+                  <th className="py-2.5 px-4 text-right whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => handleSort('amount')}
-                      className="inline-flex items-center gap-1 ml-auto hover:text-slate-900 dark:hover:text-white"
+                      className="inline-flex items-center gap-1 ml-auto hover:text-neutral-900 dark:hover:text-white"
                     >
-                      <span>Revenue</span>
+                      <span>Amount</span>
                       {sortKey === 'amount' &&
                         (sortAsc ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
                     </button>
                   </th>
-                  <th className="py-3 px-4 text-right whitespace-nowrap">
+                  <th className="py-2.5 px-4 text-right whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => handleSort('marginPct')}
-                      className="inline-flex items-center gap-1 ml-auto hover:text-slate-900 dark:hover:text-white"
+                      className="inline-flex items-center gap-1 ml-auto hover:text-neutral-900 dark:hover:text-white"
                     >
                       <span>Margin</span>
                       {sortKey === 'marginPct' &&
                         (sortAsc ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
                     </button>
                   </th>
-                  <th className="py-3 px-4 sm:px-6 text-right whitespace-nowrap">Status</th>
+                  <th className="py-2.5 px-4 sm:px-5 text-right whitespace-nowrap">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
+              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800 text-xs">
                 {filteredTransactions.slice(0, 14).map((tx) => (
                   <tr
                     key={tx.id}
-                    className="h-10 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                    className="h-9 hover:bg-neutral-50 dark:hover:bg-neutral-800/40"
                   >
-                    <td className="py-2.5 px-4 sm:px-6 font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                    <td className="py-2 px-4 sm:px-5 font-mono text-neutral-500 dark:text-neutral-400 tabular-nums whitespace-nowrap">
                       {tx.date}
                     </td>
-                    <td className="py-2.5 px-4 font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                    <td className="py-2 px-4 font-medium text-neutral-900 dark:text-neutral-100 whitespace-nowrap">
                       {tx.account}
                     </td>
-                    <td className="py-2.5 px-4 text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                    <td className="py-2 px-4 text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
                       {tx.state}
                     </td>
-                    <td className="py-2.5 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      {tx.city} · {tx.zone}
+                    <td className="py-2 px-4 text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
+                      {tx.city}
                     </td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    <td className="py-2 px-4 text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
                       {tx.productLine}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono font-medium text-slate-900 dark:text-white tabular-nums whitespace-nowrap">
+                    <td className="py-2 px-4 text-right font-mono font-medium text-neutral-900 dark:text-white tabular-nums whitespace-nowrap">
                       {formatCurrency(tx.amount)}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                    <td className="py-2 px-4 text-right font-mono text-neutral-600 dark:text-neutral-300 tabular-nums whitespace-nowrap">
                       {tx.marginPct.toFixed(1)}%
                     </td>
-                    <td
-                      className={`py-2.5 px-4 sm:px-6 text-right font-medium whitespace-nowrap ${
-                        tx.status === 'Settled'
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : tx.status === 'Invoiced'
-                            ? 'text-blue-700 dark:text-blue-400'
-                            : 'text-amber-700 dark:text-amber-400'
-                      }`}
-                    >
+                    <td className="py-2 px-4 sm:px-5 text-right text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
                       {tx.status}
                     </td>
                   </tr>

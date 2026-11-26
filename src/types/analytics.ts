@@ -17,7 +17,7 @@ export type IndianState =
   | 'Rajasthan'
   | 'Kerala';
 
-export type StateFilter = 'All' | IndianState;
+export type StateFilter = 'All' | IndianState | 'Mumbai';
 
 export type ZoneFilter = 'All' | 'West' | 'South' | 'North' | 'East';
 

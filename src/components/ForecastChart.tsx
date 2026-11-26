@@ -120,14 +120,14 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
                 x2={width - pad.right}
                 y1={y}
                 y2={y}
-                className="stroke-slate-200 dark:stroke-slate-800"
+                className="stroke-neutral-200 dark:stroke-neutral-800"
                 strokeWidth={1}
               />
               <text
                 x={pad.left - 10}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-slate-500 dark:fill-slate-400 text-[11px] font-mono tabular-nums"
+                className="fill-neutral-500 dark:fill-neutral-400 text-[11px] font-mono tabular-nums"
               >
                 {formatCurrency(tick, true)}
               </text>
@@ -143,7 +143,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
               x2={points[firstForecastIdx - 1].x}
               y1={pad.top}
               y2={pad.top + plotH}
-              className="stroke-slate-300 dark:stroke-slate-700"
+              className="stroke-neutral-300 dark:stroke-neutral-700"
               strokeDasharray="3 3"
               strokeWidth={1}
             />
@@ -152,7 +152,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
               y={pad.top + 12}
               className="fill-amber-700 dark:fill-amber-400 text-[10px] font-medium"
             >
-              Forecast Horizon
+              Forecast
             </text>
           </g>
         )}
@@ -170,8 +170,8 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
           <path
             d={actualPath}
             fill="none"
-            className="stroke-blue-700 dark:stroke-blue-400"
-            strokeWidth={2.5}
+            className="stroke-blue-600 dark:stroke-blue-400"
+            strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -183,8 +183,8 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
             d={forecastPath}
             fill="none"
             className="stroke-amber-600 dark:stroke-amber-400"
-            strokeWidth={2.5}
-            strokeDasharray="6 4"
+            strokeWidth={2}
+            strokeDasharray="5 4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -200,8 +200,8 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
                 <circle
                   cx={pt.x}
                   cy={pt.yActual}
-                  r={isHovered ? 5 : 3}
-                  className="fill-blue-700 dark:fill-blue-400 stroke-white dark:stroke-slate-900"
+                  r={isHovered ? 4.5 : 2.5}
+                  className="fill-blue-600 dark:fill-blue-400 stroke-white dark:stroke-neutral-900"
                   strokeWidth={1.5}
                 />
               )}
@@ -209,8 +209,8 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
                 <circle
                   cx={pt.x}
                   cy={pt.yPred}
-                  r={isHovered ? 5 : 3}
-                  className="fill-amber-600 dark:fill-amber-400 stroke-white dark:stroke-slate-900"
+                  r={isHovered ? 4.5 : 2.5}
+                  className="fill-amber-600 dark:fill-amber-400 stroke-white dark:stroke-neutral-900"
                   strokeWidth={1.5}
                 />
               )}
@@ -230,8 +230,8 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
                   textAnchor="middle"
                   className={`text-[11px] font-mono tabular-nums ${
                     isHovered
-                      ? 'fill-slate-900 dark:fill-white font-semibold'
-                      : 'fill-slate-500 dark:fill-slate-400'
+                      ? 'fill-neutral-900 dark:fill-white font-semibold'
+                      : 'fill-neutral-500 dark:fill-neutral-400'
                   }`}
                 >
                   {pt.label}
@@ -248,7 +248,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
             x2={activePoint.x}
             y1={pad.top}
             y2={pad.top + plotH}
-            className="stroke-slate-400 dark:stroke-slate-500 pointer-events-none"
+            className="stroke-neutral-400 dark:stroke-neutral-500 pointer-events-none"
             strokeWidth={1}
           />
         )}
@@ -257,34 +257,34 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
       {/* Hover Tooltip */}
       {activePoint && (
         <div
-          className="pointer-events-none absolute top-2 z-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 shadow-sm text-xs"
+          className="pointer-events-none absolute top-2 z-10 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 shadow-xs text-xs"
           style={{
             left: `${Math.min(72, Math.max(8, (activePoint.x / width) * 100))}%`,
           }}
         >
-          <div className="font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
-            {activePoint.label} · {activePoint.isForecast ? 'Python Projection' : 'Actual Closed'}
+          <div className="font-medium text-neutral-900 dark:text-neutral-100 mb-1">
+            {activePoint.label} · {activePoint.isForecast ? 'Forecast' : 'Actual'}
           </div>
           <div className="space-y-1 tabular-nums font-mono">
             {activePoint.actual !== null && (
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500 dark:text-slate-400 font-sans">Actual</span>
-                <span className="font-semibold text-blue-700 dark:text-blue-400">
+                <span className="text-neutral-500 dark:text-neutral-400 font-sans">Actual</span>
+                <span className="font-medium text-blue-600 dark:text-blue-400">
                   {formatCurrency(activePoint.actual)}
                 </span>
               </div>
             )}
             <div className="flex items-center justify-between gap-4">
-              <span className="text-slate-500 dark:text-slate-400 font-sans">
-                {activePoint.isForecast ? 'Forecast' : 'Model Fit'}
+              <span className="text-neutral-500 dark:text-neutral-400 font-sans">
+                {activePoint.isForecast ? 'Forecast' : 'Fit'}
               </span>
-              <span className="font-semibold text-amber-700 dark:text-amber-400">
+              <span className="font-medium text-amber-700 dark:text-amber-400">
                 {formatCurrency(activePoint.predicted)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-slate-500 dark:text-slate-400 font-sans">{confidenceLabel}</span>
-              <span className="text-slate-700 dark:text-slate-300">
+              <span className="text-neutral-500 dark:text-neutral-400 font-sans">{confidenceLabel}</span>
+              <span className="text-neutral-700 dark:text-neutral-300">
                 {formatCurrency(activePoint.lowerBound, true)} – {formatCurrency(activePoint.upperBound, true)}
               </span>
             </div>
