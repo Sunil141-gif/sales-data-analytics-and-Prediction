@@ -1,0 +1,6 @@
+{
+  "name": "Meridian BI — Sales Analytics & Prediction",
+  "description": "Sales data analysis and predictive forecasting platform integrating Python models, Power BI reporting modules, SQL analytics, and real-time cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
